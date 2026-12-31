@@ -443,6 +443,9 @@ int readBlockHeightFromExplorer(string sExplorerURL) {
     curl = curl_easy_init();
     curl_easy_setopt(curl, CURLOPT_URL, sExplorerURL.c_str());
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &writeCallback);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L); // without one, a hanging explorer froze the height and every node became out of sync
+    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
+    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
     curl_easy_perform(curl);
     curl_easy_cleanup(curl);
     curl_global_cleanup();

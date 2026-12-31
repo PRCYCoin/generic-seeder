@@ -12,7 +12,7 @@ def get_conf_file_contents():
 
     """ Test for and read the contents of the config file. """
 
-    conf_file = '../settings.conf'
+    conf_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'settings.conf')
     if os.path.exists(conf_file):
         logger.info("Found conf file {}".format(conf_file))
         file_content = ''
@@ -36,7 +36,6 @@ def read_config_section(config, section):
 
         try:
             configuration[option] = config.get(section, option)
-            logger.debug("Successfully read option {}: {}".format(option, configuration[option]))
 
         except configparser.NoOptionError:
             logger.warning("Could not read config option {} from section {}".format(option, section))
@@ -45,7 +44,15 @@ def read_config_section(config, section):
     return configuration
 
 
+def value(configuration, key):
+
+    """ Return the text between the quotes of an option, without any comment after it. Empty if it is not set. """
+
+    text = configuration.get(key) or ''
+    return (text.split('"')[1] if text.count('"') > 1 else text).strip()
+
+
 def read_local_config():
     config_parser = configparser.RawConfigParser()
-    config_parser.readfp(io.StringIO(get_conf_file_contents()))
+    config_parser.read_file(io.StringIO(get_conf_file_contents() or '[general]\n'))
     return read_config_section(config_parser, "general")

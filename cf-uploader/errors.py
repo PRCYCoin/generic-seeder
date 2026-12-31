@@ -6,5 +6,5 @@ class ZoneNotFound(Exception):
     pass
 
 
-class TooManyZones(Exception):
+class CloudflareError(Exception):
     pass
