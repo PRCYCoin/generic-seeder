@@ -69,7 +69,7 @@ cp ./settings.conf.template ./settings.conf
 
 *Make required changes in settings.conf*
 
-**NOTE:** Example setting files for the bitcoin, dogecoin and exor networks are also provided. Copy or rename `settings.conf.bitcoin`, `settings.conf.dogecoin` or `settings.conf.exor` to `settings.conf` and test crawling any of these networks with working examples to better understand how to set up the config for your own network.
+**NOTE:** Example setting files for the prcycoin, bitcoin, dogecoin and exor networks are also provided. Copy or rename `settings.conf.bitcoin`, `settings.conf.dogecoin` or `settings.conf.exor` to `settings.conf` and test crawling any of these networks with working examples to better understand how to set up the config for your own network.
 
 ### Step 5 - Build from Source
 
@@ -167,24 +167,23 @@ After adding the new iptables rule, the seeder app can be called without `sudo`,
 
 ### Cloudflare API Mode
 
-Instead of using the DNS seeder app to run your own DNS server, you can alternatively utilize a free [Cloudflare](https://www.cloudflare.com/) account to host the list of good nodes from your blockchain network. Extra setup is required before Cloudflare mode will work properly. Python 3+ and the Cloudflare Python API must be installed. Run the following cmds in the terminal, one line at a time:
+Instead of using the DNS seeder app to run your own DNS server, you can alternatively utilize a free [Cloudflare](https://www.cloudflare.com/) account to host the list of good nodes from your blockchain network. It needs Python 3 and nothing else. In Cloudflare, create an API token (My Profile > API Tokens > "Edit zone DNS") for your domain only, and delete any NS record of the seed name: a name can't have that and addresses.
 
-```
-sudo apt-get install python3 python3-pip
-sudo pip3 install cloudflare
-```
-
-You must also fill in the Cloudflare API config section at the bottom of the `settings.conf` file.
+Then fill in the Cloudflare section at the bottom of `settings.conf`. The file holds your key, so make it readable by you only: `chmod 600 settings.conf`
 
 **Example:**
 
 ```
 cf_domain="example.com"
 cf_domain_prefix="dnsseed"
-cf_username="your_cloudflare_username"
-cf_api_key="your_cloudflare_api_key"
+cf_username=""
+cf_api_key="your_api_token"
 cf_seed_dump="dnsseed.dump"
+cf_fixed_seeds="1.2.3.4, 5.6.7.8"
 ```
+
+- `cf_username`: leave empty with an API token. Only the account's global key needs the e-mail address.
+- `cf_fixed_seeds`: nodes that are always listed, whatever the crawler finds. If the crawler has stopped or finds nothing, nodes are not removed.
 
 Run the seeder without the need to specify any additional options:
 
@@ -195,8 +194,10 @@ Run the seeder without the need to specify any additional options:
 Let the seeder app run for a few minutes until a `dnsseed.dump` file is generated, and then you can test Cloudflare mode:
 
 ```
-cd /path/to/seeder/cf-uploader && python3 seeder.py
+cd /path/to/seeder/cf-uploader && python3 seeder.py --dry-run
 ```
+
+This only shows what would change. Run it without `--dry-run` to do it.
 
 Assuming no errors were reported, you can check that your seeder domain is working properly by running the following cmd in the format `nslookup {cf_domain_prefix}.{cf_domain}`:
 
