@@ -8,6 +8,7 @@ import urllib.parse
 import urllib.request
 
 import errors
+from config import value
 
 logger = logging.getLogger(__name__)
 
@@ -23,15 +24,12 @@ class CloudflareSeeder(object):
 
         """ Return an instance from a configuration dict. """
 
-        def value(key):
-            text = configuration.get(key) or ''
-            return (text.split('"')[1] if text.count('"') > 1 else text).strip()
-
         for key in ('cf_domain', 'cf_domain_prefix', 'cf_api_key'):
-            if not value(key):
+            if not value(configuration, key):
                 raise errors.CloudflareError("{} is not set in settings.conf".format(key))
 
-        return CloudflareSeeder(value('cf_username'), value('cf_api_key'), value('cf_domain'), value('cf_domain_prefix'))
+        return CloudflareSeeder(*(value(configuration, key) for key in
+                                  ('cf_username', 'cf_api_key', 'cf_domain', 'cf_domain_prefix')))
 
     def __init__(self, user, key, domain, name):
 

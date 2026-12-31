@@ -23,7 +23,7 @@ def fixed_seeds(configuration):
 
     """ The nodes to list whatever the crawler finds: cf_fixed_seeds="1.2.3.4, 5.6.7.8" """
 
-    text = (configuration.get('cf_fixed_seeds') or '').strip().strip('"')
+    text = config.value(configuration, 'cf_fixed_seeds')
     return [str(ipaddress.ip_address(x)) for x in text.replace(',', ' ').split()]
 
 
@@ -31,8 +31,8 @@ def crawled_seeds(configuration):
 
     """ The good nodes from the dump, best first. None if the dump can't be relied on. """
 
-    path = os.path.join(BASE, configuration['cf_seed_dump'].strip().strip('"'))
-    port = configuration['wallet_port'].split('"')[1]
+    path = os.path.join(BASE, config.value(configuration, 'cf_seed_dump'))
+    port = config.value(configuration, 'wallet_port')
     try:
         age = time.time() - os.path.getmtime(path)
         if age > MAX_DUMP_AGE:
@@ -77,13 +77,27 @@ def main():
         logger.info("Dry run. Add: %s. Remove: %s. Proxy off: %s", to_add, to_delete, to_unproxy)
         return
 
+    failed = []
+
+    def attempt(ip, change, *record):
+        # One address that Cloudflare refuses must not hold up the others
+        try:
+            change(ip, *record)
+            return True
+        except errors.CloudflareError as e:
+            logger.error("%s: %s", ip, e)
+            failed.append(ip)
+            return False
+
     # First add, so the name is never without addresses
-    for ip in to_add:
-        cloudflare.add(ip)
+    added = [ip for ip in to_add if attempt(ip, cloudflare.add)]
     for ip in to_unproxy:
-        cloudflare.unproxy(ip, current[ip])
-    for ip in to_delete:
-        cloudflare.delete(ip, current[ip])
+        attempt(ip, cloudflare.unproxy, current[ip])
+    if added or any(ip in current for ip in wanted):
+        for ip in to_delete:
+            attempt(ip, cloudflare.delete, current[ip])
+    if failed:
+        raise errors.CloudflareError("{} of the changes failed, see above".format(len(failed)))
 
 
 if __name__ == "__main__":

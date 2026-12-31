@@ -105,12 +105,9 @@ This section must be completed on a computer running the Linux operating system.
    `sudo apt-get install build-essential libboost-all-dev libssl-dev libcurl4-openssl-dev libconfig++-dev`
    
 2. **ONLY COMPLETE THIS STEP IF YOU ARE SETTING UP THE SEEDER FOR USE WITH CLOUDFLARE, OTHERWISE YOU MAY SKIP THIS STEP.**<br /><br />
-   Extra setup is required before CloudFlare mode will work properly. Python 3+ and the Cloudflare Python API must be installed. Run the following cmds in the terminal, one line at a time:
+   The script that updates Cloudflare needs Python 3 and nothing else:
 
-```
-sudo apt-get install python3 python3-pip
-sudo pip3 install cloudflare
-```   
+   `sudo apt-get install python3`
    
 3. Download the latest copy of the generic DNS seeder app by running the following cmd in the terminal:
 
@@ -152,10 +149,11 @@ sudo pip3 install cloudflare
 - **seed_9 (Optional):** The 9th hardcoded ip address or domain to connect to. This is optional because only one seed node address is required to gain access to the whole blockchain.
 - **seed_10 (Optional):** The 10th hardcoded ip address or domain to connect to. This is optional because only one seed node address is required to gain access to the whole blockchain.
 - **cf_domain (Optional):** The domain name that you want to configure for use with Cloudflare and the DNS seeder app. **Ex:** example.com. This value is only required if you followed the [Cloudflare Setup](#cloudflare-setup).
-- **cf_domain_prefix (Optional):** The domain name prefix for the NS record that is configured for use with Cloudflare and the DNS seeder app. **Ex:** dnsseed. This value is only required if you followed the [Cloudflare Setup](#cloudflare-setup).
-- **cf_username (Optional):** The username (usually an email address) for the Cloudflare account that is configured for use with the DNS seeder app. **Ex:** email@example.com. This value is only required if you followed the [Cloudflare Setup](#cloudflare-setup).
-- **cf_api_key (Optional):** The API key for the Cloudflare account that is configured for use with the DNS seeder app. You can find this value by logging into your Cloudflare account, clicking on the domain you have configured for the DNS seeder, ensure you are on the Overview tab and scroll down to find and click on a link called "Get your API token". Open the "API Tokens" tab, then click the "View" button next to the "Global API Key" and enter your password to gain access to your API key. **Ex:** 4f387a3b17d9efde484951fb372dbcb2. This value is only required if you followed the [Cloudflare Setup](#cloudflare-setup).
+- **cf_domain_prefix (Optional):** The name under your domain that will list the nodes. **Ex:** dnsseed. Delete any NS record of this name in Cloudflare: a name can't have that and addresses. This value is only required if you followed the [Cloudflare Setup](#cloudflare-setup).
+- **cf_username (Optional):** Leave empty when you use an API token (recommended). Only the account's Global API Key needs the e-mail address of the Cloudflare account.
+- **cf_api_key (Optional):** A Cloudflare API token. Create one in Cloudflare under My Profile > API Tokens with the "Edit zone DNS" template, for your domain only. The file now holds a secret, so make it readable by you only: `chmod 600 settings.conf`. This value is only required if you followed the [Cloudflare Setup](#cloudflare-setup).
 - **cf_seed_dump (Optional):** The name of the dump file with the list of "good" nodes that the Cloudflare script should look for. For now, this should always be set to `dnsseed.dump`, but may need to be changed in the future for more advanced setups. This value is only required if you followed the [Cloudflare Setup](#cloudflare-setup).
+- **cf_fixed_seeds (Optional):** The IP addresses of nodes that are always listed, whatever the crawler finds, separated by commas. **Ex:** 1.2.3.4, 5.6.7.8
 
 8. Compile the DNS seeder app by running the following cmd in the terminal:
 
